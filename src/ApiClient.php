@@ -19,6 +19,8 @@ use Fakturovo\ApiClient\Domain\Repository\InvoiceRepeaterRepositoryInterface;
 use Fakturovo\ApiClient\Domain\Repository\InvoiceRepositoryInterface;
 use Fakturovo\ApiClient\Domain\Repository\NumberSeriesRepositoryInterface;
 use Fakturovo\ApiClient\Domain\Repository\ProformaInvoiceRepositoryInterface;
+use Fakturovo\ApiClient\Domain\Repository\SelfBillingCreditNoteRepositoryInterface;
+use Fakturovo\ApiClient\Domain\Repository\SelfBillingInvoiceRepositoryInterface;
 use Fakturovo\ApiClient\Infrastructure\Api\ApiRequestFactory;
 use Fakturovo\ApiClient\Infrastructure\Api\RetryableHttpClient;
 use Fakturovo\ApiClient\Infrastructure\Fakturovo\Repository\AccountRepository;
@@ -35,6 +37,8 @@ use Fakturovo\ApiClient\Infrastructure\Fakturovo\Repository\InvoiceRepeaterRepos
 use Fakturovo\ApiClient\Infrastructure\Fakturovo\Repository\InvoiceRepository;
 use Fakturovo\ApiClient\Infrastructure\Fakturovo\Repository\NumberSeriesRepository;
 use Fakturovo\ApiClient\Infrastructure\Fakturovo\Repository\ProformaInvoiceRepository;
+use Fakturovo\ApiClient\Infrastructure\Fakturovo\Repository\SelfBillingCreditNoteRepository;
+use Fakturovo\ApiClient\Infrastructure\Fakturovo\Repository\SelfBillingInvoiceRepository;
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
 
@@ -52,6 +56,8 @@ final class ApiClient
     public InvoiceRepeaterRepositoryInterface $invoiceRepeaterRepository;
     public ProformaInvoiceRepositoryInterface $proformaInvoiceRepository;
     public CreditNoteRepositoryInterface $creditNoteRepository;
+    public SelfBillingInvoiceRepositoryInterface $selfBillingInvoiceRepository;
+    public SelfBillingCreditNoteRepositoryInterface $selfBillingCreditNoteRepository;
     public ExpenseRepositoryInterface $expenseRepository;
     public BankAccountRepositoryInterface $bankAccountRepository;
     public NumberSeriesRepositoryInterface $numberSeriesRepository;
@@ -83,6 +89,8 @@ final class ApiClient
         $this->invoiceRepeaterRepository = new InvoiceRepeaterRepository($apiRequestFactory, $httpClient);
         $this->proformaInvoiceRepository = new ProformaInvoiceRepository($apiRequestFactory, $httpClient);
         $this->creditNoteRepository = new CreditNoteRepository($apiRequestFactory, $httpClient);
+        $this->selfBillingInvoiceRepository = new SelfBillingInvoiceRepository($apiRequestFactory, $httpClient);
+        $this->selfBillingCreditNoteRepository = new SelfBillingCreditNoteRepository($apiRequestFactory, $httpClient);
         $this->expenseRepository = new ExpenseRepository($apiRequestFactory, $httpClient);
         $this->bankAccountRepository = new BankAccountRepository($apiRequestFactory, $httpClient);
         $this->numberSeriesRepository = new NumberSeriesRepository($apiRequestFactory, $httpClient);

@@ -1,7 +1,7 @@
 {
   "name": "fakturovo/api-client",
-  "description": "Official PHP client library for the Fakturovo public API – invoices, proforma invoices, credit notes & payments.",
-  "keywords": ["fakturovo", "api", "client", "invoices", "proforma", "credit-notes", "payments", "php"],
+  "description": "Official PHP client library for the Fakturovo public API – invoices, proforma invoices, credit notes, self-billing & payments.",
+  "keywords": ["fakturovo", "api", "client", "invoices", "proforma", "credit-notes", "self-billing", "payments", "php"],
   "homepage": "https://fakturovo.sk",
   "license": "MIT",
   "authors": [
