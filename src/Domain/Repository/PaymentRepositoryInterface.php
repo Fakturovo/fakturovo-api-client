@@ -24,7 +24,7 @@ interface PaymentRepositoryInterface
     /**
      * List payments of one document.
      *
-     * @param string $documentType One of DocumentType::INVOICE, PROFORMA_INVOICE, CREDIT_NOTE, EXPENSE
+     * @param string $documentType One of DocumentType::INVOICE, PROFORMA_INVOICE, CREDIT_NOTE, EXPENSE, SELF_BILLING_INVOICE, SELF_BILLING_CREDIT_NOTE
      * @see https://api.fakturovo.sk/docs/api#/operations/payments.getDocumentPayments
      */
     public function getDocumentPayments(string $documentType, int $documentId): DomainResponseInterface;
@@ -32,7 +32,7 @@ interface PaymentRepositoryInterface
     /**
      * Record a payment on a document. Payment status of the document is recalculated.
      *
-     * @param string $documentType One of DocumentType::INVOICE, PROFORMA_INVOICE, CREDIT_NOTE, EXPENSE
+     * @param string $documentType One of DocumentType::INVOICE, PROFORMA_INVOICE, CREDIT_NOTE, EXPENSE, SELF_BILLING_INVOICE, SELF_BILLING_CREDIT_NOTE
      * @param array<string, mixed> $data method (required), amount (required unless pay_all), paid_at (Y-m-d), note, pay_all
      * @see https://api.fakturovo.sk/docs/api#/operations/payments.createDocumentPayment
      */

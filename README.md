@@ -277,6 +277,40 @@ $api->invoiceRepeaterRepository->activateInvoiceRepeater($id);
 `CreditNotesListQuery(direction: 'received')` lists credit notes received from suppliers via Peppol
 (issued ones are the default).
 
+### Self-billing invoices – `$api->selfBillingInvoiceRepository`
+
+| Method | HTTP | Endpoint |
+|--------|------|----------|
+| `getSelfBillingInvoices(SelfBillingInvoicesListQuery $query)` | GET | `/v1/self-billing-invoices` |
+| `getSelfBillingInvoice(int $id)` | GET | `/v1/self-billing-invoices/{id}` |
+| `createSelfBillingInvoice(array $data)` | POST | `/v1/self-billing-invoices` |
+| `updateSelfBillingInvoice(int $id, array $data)` | PATCH | `/v1/self-billing-invoices/{id}` |
+| `deleteSelfBillingInvoice(int $id)` | DELETE | `/v1/self-billing-invoices/{id}` |
+| `getSelfBillingInvoicePdf(int $id, ?string $language)` | GET | `/v1/self-billing-invoices/{id}/pdf` |
+| `sendSelfBillingInvoice(int $id, ?array $channels)` | POST | `/v1/self-billing-invoices/{id}/send` |
+| `sendSelfBillingInvoiceEmail(int $id)` | POST | `/v1/self-billing-invoices/{id}/send-email` |
+| `sendSelfBillingInvoiceToPeppol(int $id)` | POST | `/v1/self-billing-invoices/{id}/send-to-peppol` |
+| `getSelfBillingInvoicePeppolEvidence(int $id)` | GET | `/v1/self-billing-invoices/{id}/peppol-evidence` |
+
+### Self-billing credit notes – `$api->selfBillingCreditNoteRepository`
+
+| Method | HTTP | Endpoint |
+|--------|------|----------|
+| `getSelfBillingCreditNotes(SelfBillingCreditNotesListQuery $query)` | GET | `/v1/self-billing-credit-notes` |
+| `getSelfBillingCreditNote(int $id)` | GET | `/v1/self-billing-credit-notes/{id}` |
+| `createSelfBillingCreditNote(array $data)` | POST | `/v1/self-billing-credit-notes` |
+| `updateSelfBillingCreditNote(int $id, array $data)` | PATCH | `/v1/self-billing-credit-notes/{id}` |
+| `deleteSelfBillingCreditNote(int $id)` | DELETE | `/v1/self-billing-credit-notes/{id}` |
+| `getSelfBillingCreditNotePdf(int $id, ?string $language)` | GET | `/v1/self-billing-credit-notes/{id}/pdf` |
+| `sendSelfBillingCreditNote(int $id, ?array $channels)` | POST | `/v1/self-billing-credit-notes/{id}/send` |
+| `sendSelfBillingCreditNoteEmail(int $id)` | POST | `/v1/self-billing-credit-notes/{id}/send-email` |
+| `sendSelfBillingCreditNoteToPeppol(int $id)` | POST | `/v1/self-billing-credit-notes/{id}/send-to-peppol` |
+| `getSelfBillingCreditNotePeppolEvidence(int $id)` | GET | `/v1/self-billing-credit-notes/{id}/peppol-evidence` |
+
+Self-billing documents (samofaktúry, Slovak companies only) are issued by your company in the name and
+on behalf of the supplier — see [Self-billing](#self-billing). They never appear in the invoice and credit
+note repositories, and those never appear here.
+
 ### Expenses – `$api->expenseRepository`
 
 | Method | HTTP | Endpoint |
@@ -309,7 +343,7 @@ $api->invoiceRepeaterRepository->activateInvoiceRepeater($id);
 | `createNumberSeries(array $data)` | POST | `/v1/number-series` |
 | `updateNumberSeries(int $id, array $data)` | PATCH | `/v1/number-series/{id}` |
 
-Optionally filter by document type: `invoice`, `proforma_invoice`, `credit_note`, `estimate`.
+Optionally filter by document type: `invoice`, `proforma_invoice`, `credit_note`, `estimate`, `self_billing_invoice`, `self_billing_credit_note`.
 
 ```php
 use Fakturovo\ApiClient\Domain\Query\NumberSeriesListQuery;
@@ -333,7 +367,7 @@ $api->numberSeriesRepository->getNumberSeries(new NumberSeriesListQuery(type: 'i
 | `deletePayment(int $id)` | DELETE | `/v1/payments/{id}` |
 
 `$documentType` is one of the `DocumentType` constants: `INVOICE`, `PROFORMA_INVOICE`,
-`CREDIT_NOTE`, `EXPENSE`. The document's payment status is recalculated on every change.
+`CREDIT_NOTE`, `EXPENSE`, `SELF_BILLING_INVOICE`, `SELF_BILLING_CREDIT_NOTE`. The document's payment status is recalculated on every change.
 
 ### Items (catalogue) – `$api->itemRepository`
 
@@ -427,6 +461,11 @@ $api->expenseRepository->getExpenses(new ExpensesListQuery(
 ### `CreditNotesListQuery` fields
 
 Same as above but without `status`.
+
+### `SelfBillingInvoicesListQuery` / `SelfBillingCreditNotesListQuery` fields
+
+Same as `InvoicesListQuery` (the credit note one without `status`), plus `direction`: `issued` or
+`received` (both by default).
 
 ### `InvoiceRepeatersListQuery` fields
 
@@ -773,6 +812,38 @@ $api->bankAccountRepository->createBankAccount([
 
 ---
 
+### Self-billing
+
+A self-billing invoice (samofaktúra, § 72 ods. 6 ZDPH) is issued by your company in the name and on
+behalf of the supplier: the `customer` is the supplier, its VAT status applies and you pay to its IBAN.
+Creating and changing them needs the `self_billing` plan feature and a Slovak company; the token needs the
+`self_billing_invoices.*` / `self_billing_credit_notes.*` scopes.
+
+```php
+use Fakturovo\ApiClient\Domain\Query\SelfBillingInvoicesListQuery;
+use Fakturovo\ApiClient\Domain\ValueObject\DocumentType;
+
+$invoice = $api->selfBillingInvoiceRepository->createSelfBillingInvoice([
+    'customer' => ['id' => $supplierId],
+    'payment_form' => 'bank_transfer',
+    'items' => [['name' => 'Výkup dreva', 'quantity' => 10, 'price' => 45.0, 'vat_amount' => 23]],
+    'supplier_iban' => 'SK3112000000198742637541', // optional, defaults to the supplier's company IBAN
+])->getBody()['data'];
+
+$api->selfBillingCreditNoteRepository->createSelfBillingCreditNote([
+    'customer' => ['id' => $supplierId],
+    'payment_form' => 'bank_transfer',
+    'items' => [['name' => 'Výkup dreva', 'quantity' => 1, 'price' => -45.0, 'vat_amount' => 23]],
+    'linked_documents' => [['id' => $invoice['id'], 'type' => 'self_billing_invoice']],
+]);
+
+$api->selfBillingInvoiceRepository->sendSelfBillingInvoice($invoice['id'], ['peppol']);
+$api->paymentRepository->createPayment(DocumentType::SELF_BILLING_INVOICE, $invoice['id'], ['amount' => 450.0, 'method' => 'bank_transfer']);
+
+// Self-billing invoices your customers issued for you arrive over Peppol and are read-only (409)
+$received = $api->selfBillingInvoiceRepository->getSelfBillingInvoices(new SelfBillingInvoicesListQuery(direction: 'received'));
+```
+
 ### Webhooks
 
 Webhooks are part of the Premium plan. The account owner sets one HTTPS URL in the app (Settings → API → Webhooks) and gets a signing secret
@@ -803,8 +874,11 @@ match ($event['type']) {
 http_response_code(204);
 ```
 
-- `data` holds the document under its type (`invoice`, `proforma_invoice`, `credit_note`, `estimate`,
-  `expense`) in the same shape as the matching `get…()` method, plus `details` (e.g. the payment).
+- `data` holds the document under its type (`invoice`, `proforma_invoice`, `credit_note`,
+  `self_billing_invoice`, `self_billing_credit_note`, `estimate`, `expense`) in the same shape as the
+  matching `get…()` method, plus `details` (e.g. the payment).
+- Self-billing documents fire their own events (`self_billing_invoice.created`, …) instead of `invoice.*` /
+  `credit_note.*`; their payments fire `payment.*`.
 - Answer `2xx` within 10 seconds and do slow work afterwards. Failed deliveries are retried 7 times over
   about a day; `410 Gone` or 20 failed deliveries in a row switch the webhook off.
 - Deliveries may arrive out of order and more than once — deduplicate by `$event['id']`.
@@ -867,6 +941,8 @@ src/
 │   │   ├── InvoiceRepeatersListQuery.php
 │   │   ├── ProformaInvoicesListQuery.php
 │   │   ├── CreditNotesListQuery.php
+│   │   ├── SelfBillingInvoicesListQuery.php
+│   │   ├── SelfBillingCreditNotesListQuery.php
 │   │   ├── CustomersListQuery.php
 │   │   ├── ExpensesListQuery.php
 │   │   ├── NumberSeriesListQuery.php

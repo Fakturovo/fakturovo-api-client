@@ -5,6 +5,31 @@ documented here. Versions follow [Semantic Versioning](https://semver.org/); the
 matches the API version it targets (the API reports it in the `X-Api-Version` response header).
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.0] - 2026-12-20
+
+Additive release — existing integrations keep working on `/v1` without changes.
+
+### Added — API
+
+- **Self-billing invoices and credit notes** (samofaktúry, § 72 ods. 6 ZDPH, Slovak companies only) —
+  `/self-billing-invoices` and `/self-billing-credit-notes` with create, list, get, update, delete, PDF,
+  `send`, `send-email`, `send-to-peppol`, `peppol-evidence`, `activities` and `payments`. The `customer`
+  is the supplier; documents carry `is_self_billing`, `direction` (`issued` / `received`) and
+  `supplier_iban` instead of a bank account. Received ones (over Peppol) are read-only apart from
+  payments (`409`). Creating and changing them needs the `self_billing` plan feature.
+- **Scopes** `self_billing_invoices.read|write` and `self_billing_credit_notes.read|write` — tokens
+  without an explicit scope list get them automatically.
+- **Payments** — `document_type` `self_billing_invoice` / `self_billing_credit_note` in `/payments`.
+- **Webhook events** `self_billing_invoice.*` and `self_billing_credit_note.*`.
+- `GET /number-series?type=` accepts `self_billing_invoice` and `self_billing_credit_note`.
+
+### Added — client
+
+- `$api->selfBillingInvoiceRepository` and `$api->selfBillingCreditNoteRepository` with
+  `SelfBillingInvoicesListQuery` / `SelfBillingCreditNotesListQuery`.
+- `DocumentType::SELF_BILLING_INVOICE` and `DocumentType::SELF_BILLING_CREDIT_NOTE` for the payment and
+  activity repositories.
+
 ## [1.1.0] - 2026-11-24
 
 Additive release — every 1.0.0 integration keeps working on `/v1` without changes, except for
